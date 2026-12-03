@@ -32,7 +32,7 @@ export default function AdminPartners() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isInviteDialogOpen, setIsInviteDialogOpen] = useState(false);
   const [inviteEmail, setInviteEmail] = useState('');
-  const [inviteRole, setInviteRole] = useState('user');
+  const [inviteRole, setInviteRole] = useState('partner');
   const [isInviting, setIsInviting] = useState(false);
 
   useEffect(() => {
@@ -68,9 +68,13 @@ export default function AdminPartners() {
 
     setIsInviting(true);
     try {
-      await base44.users.inviteUser(inviteEmail.trim(), inviteRole);
+      const isAdminRole = inviteRole === 'admin';
+      await base44.users.inviteUser(inviteEmail.trim(), isAdminRole ? 'admin' : 'user');
+      if (!isAdminRole) {
+        await base44.functions.invoke('setUserRole', { email: inviteEmail.trim(), role: 'partner' });
+      }
       setInviteEmail('');
-      setInviteRole('user');
+      setInviteRole('partner');
       setIsInviteDialogOpen(false);
       refetch();
       alert('Partner erfolgreich eingeladen!');
@@ -155,7 +159,7 @@ export default function AdminPartners() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="user">Partner</SelectItem>
+                      <SelectItem value="partner">Partner</SelectItem>
                       <SelectItem value="admin">Administrator</SelectItem>
                     </SelectContent>
                   </Select>
@@ -216,7 +220,7 @@ export default function AdminPartners() {
               <SelectContent>
                 <SelectItem value="all">Alle Rollen</SelectItem>
                 <SelectItem value="admin">Admin</SelectItem>
-                <SelectItem value="user">Partner</SelectItem>
+                <SelectItem value="partner">Partner</SelectItem>
               </SelectContent>
             </Select>
           </div>
